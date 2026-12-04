@@ -15,6 +15,7 @@ set "SCRIPT_DIR=%~dp0"
 if "%SCRIPT_DIR:~-1%"=="\" set "SCRIPT_DIR=%SCRIPT_DIR:~0,-1%"
 
 set "HOST_DIR=%SCRIPT_DIR%\..\native-host"
+for %%I in ("%HOST_DIR%") do set "HOST_DIR=%%~fI"
 set "HOST_NAME=com.storagemanager.app"
 set "LAUNCHER=%HOST_DIR%\native_host.bat"
 set "MANIFEST=%HOST_DIR%\%HOST_NAME%.json"
@@ -23,6 +24,12 @@ set "MANIFEST=%HOST_DIR%\%HOST_NAME%.json"
 
 if not exist "%HOST_DIR%\native_host.py" (
     echo ERROR: native_host.py not found in %HOST_DIR%
+    pause
+    exit /b 1
+)
+
+if not exist "%LAUNCHER%" (
+    echo ERROR: native_host.bat not found in %HOST_DIR%
     pause
     exit /b 1
 )
@@ -38,7 +45,7 @@ if errorlevel 1 (
 
 set "EXTENSION_ID=%~1"
 if "%EXTENSION_ID%"=="" (
-    echo Enter your Chrome extension ID (found at chrome://extensions):
+    echo Enter your Chrome extension ID ^(found at chrome://extensions^):
     set /p EXTENSION_ID="Extension ID: "
 )
 
