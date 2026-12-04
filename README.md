@@ -1,58 +1,101 @@
 # Disk Space Checker
 
-A simple browser extension that pauses your downloads if you're about to run out of disk space. It works safely in the background using Native Messaging.
+A browser extension for Chrome, Edge and Brave that pauses each new download, checks your free disk space, and lets you resume or cancel it before your drive fills up. The disk check runs locally through a small Python helper connected via [Native Messaging](docs/NATIVE_MESSAGING_SETUP.md). Nothing leaves your machine.
 
-## Discord Community
-Join our channel `linux-storage-extension` to discuss or contribute!
-**Link**: https://discord.gg/AVQyybhQ
+<p align="center">
+  <img src="docs/screenshots/popup-idle.png" alt="Popup showing available disk space with no active downloads" width="320">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/popup-paused-download.png" alt="Popup showing a paused download with resume and cancel buttons" width="320">
+</p>
+
+<p align="center"><em>Left: popup with no active downloads. Right: a new download paused and waiting for you to resume or cancel it.</em></p>
 
 ---
 
-## 🚀 Quick Start Guide
+## ✨ Features
 
-### Step 1: Add the Extension to your Browser
-1. Open your browser's extension page:
+- **Pause on start**: every new download is paused right away, so it can't fill your disk before you decide.
+- **Live disk gauge**: shows free, used and total space for your drive.
+- **Resume or cancel**: each paused download gets a card with its progress and ▶ / ✕ buttons.
+- **Safety buffer**: a download only passes the check if at least **5 GB** would still be free afterwards.
+- **Sorted downloads**: files are saved into `Images/`, `Videos/`, `Documents/`, `Archives/`, `Audio/` or `Code/` subfolders based on their extension.
+- **Backend counters**: the popup shows how many downloads the native host has paused, resumed and canceled.
+
+---
+
+## 🚀 Quick Start
+
+**Requirements:** Python 3 on your `PATH`, and Chrome, Edge or Brave.
+
+### 1. Load the extension
+
+1. Open your browser's extensions page:
    - **Chrome**: `chrome://extensions/`
    - **Edge**: `edge://extensions/`
    - **Brave**: `brave://extensions/`
-2. Turn on **Developer mode** (usually a toggle in the top-right).
-3. Click **"Load unpacked"**.
-4. Select the `extension` folder from this project.
-5. **Copy the Extension ID** that appears on the screen (you'll need it).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and select the `extension` folder from this project.
+4. Copy the **Extension ID** the browser shows for it. You need it in the next step.
 
-### Step 2: Install the Background Checker
-The extension needs a small background script to securely check your hard drive space.
+### 2. Install the native host
 
-1. Open a terminal or command prompt.
-2. Go to the `scripts` folder in this project:
-   ```bash
-   cd path/to/storage-manager/scripts
-   ```
-3. Run the setup script using the **Extension ID** you copied earlier:
-   - **Windows**: `install_host.bat <your-extension-id>`
-   - **Mac/Linux**: `./install_native_host.sh <your-extension-id>`
-4. **Restart your browser.**
+Open a terminal in the `scripts` folder and run the installer with your Extension ID.
 
-You're done! 🎉 
+**Windows (PowerShell):**
+
+```powershell
+cd path\to\storage-manager\scripts
+.\install_host.bat <your-extension-id>
+```
+
+> In PowerShell the `.\` prefix is required. Without it you get *"install_host.bat is not recognized"*. In Command Prompt, `install_host.bat <your-extension-id>` works without the prefix.
+
+**macOS / Linux:**
+
+```bash
+cd path/to/storage-manager/scripts
+./install_native_host.sh <your-extension-id>
+```
+
+The installer writes `native-host/com.storagemanager.app.json` with your path and Extension ID, then registers it for each supported browser it finds.
+
+### 3. Restart your browser
+
+Fully close and reopen the browser. Then start any download, and the popup should appear with the download paused.
 
 ---
 
 ## 🛠️ How It Works
 
-Whenever you start a download:
-1. The extension **automatically pauses** it.
-2. A popup appears showing your **available disk space**.
-3. If there's enough space, click **Confirm** to resume the download.
-4. If you're low on space, click **Cancel**.
+1. When a download starts, the extension **pauses** it and opens the popup. If the popup can't open, a red **!** badge appears on the toolbar icon instead.
+2. The popup asks the native host (`native-host/native_host.py`) for disk usage and shows it in the gauge.
+3. The host checks whether *download size + 5 GB buffer + space reserved by other active downloads* fits in the free space. If the browser doesn't report a size, it assumes 1 GB.
+4. Click **▶** to resume the download or **✕** to cancel it.
 
-### Safety Buffer
-By default, the checker ensures you always have at least **5GB** of free space remaining. You can change this in `native-host/native_host.py`.
+### Changing the safety buffer
+
+Edit `RESERVED_SPACE` near the top of `native-host/native_host.py` (default `5 * 1024 ** 3`, which is 5 GB), then reload the extension.
+
+---
+
+## 📁 Project Structure
+
+```
+extension/      Browser extension (manifest, background worker, popup UI)
+native-host/    Python native messaging host and its launcher
+scripts/        Installers for Windows (.bat) and macOS/Linux (.sh)
+docs/           Setup, testing, troubleshooting and contributor guides
+```
 
 ---
 
 ## 📚 More Information
 
-Need help, or want to dive deeper? Check our docs:
+- 🔌 [Native Messaging Setup](docs/NATIVE_MESSAGING_SETUP.md)
 - 🐞 [Troubleshooting & Known Issues](docs/KNOWN_ISSUES.md)
 - 🧪 [Testing Guide](docs/TESTING.md)
 - 🤝 [How to Contribute](docs/contributing.md)
+
+## 💬 Community
+
+Join the `linux-storage-extension` channel on our Discord to discuss the project or contribute: https://discord.gg/AVQyybhQ
